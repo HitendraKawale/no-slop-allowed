@@ -1,13 +1,54 @@
+# --- OS / editor ---
 .DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# --- secrets (keep the template) ---
 .env
 .env.*
-node_modules/
+!.env.example
+
+# --- Python / tooling ---
 .venv/
 venv/
 __pycache__/
 *.pyc
 .pytest_cache/
+.ruff_cache/
 dist/
 build/
+*.egg-info/
+node_modules/
+
+# --- logs / temp ---
 *.log
 *.tmp
+*.json.tmp
+
+# --- local scratch output from checks and dev scripts ---
+checks/out/
+
+# --- run intermediates (heavy, regenerable) ---
+# Each run keeps final.mp4, traces.json, dossier.json, production.v*.json and copy.*.json.
+outputs/**/assets/
+outputs/**/work/
+outputs/**/layout/
+outputs/**/judge*/
+outputs/**/ab_camera/
+outputs/**/cuts/
+outputs/**/*.png
+outputs/**/traces.*.json
+outputs/**
+
+# --- local docs ---
+arch.md
+
+scripts/**
+
+ROADMAP.md
+SPEC.md
+spec.txt
+
+
+

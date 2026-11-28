@@ -1,0 +1,67 @@
+# Runtime configuration. See SPEC.md §11.
+
+llm:
+  # OpenCode Go: one OpenAI-compatible endpoint for all models (the pay-as-you-go
+  # endpoint /inference/openai/v1 needs separate credits and returns 402).
+  base_url: https://opencode.ai/inference/go/openai/v1   # OpenCode Go subscription endpoint
+  api_key_env: OPENCODE_API_KEY
+  reasoning_field: reasoning_content
+
+models:
+  # Manages the run and judges every cut. deepseek-v4.1-flash accepts images
+  # (not video), so the judge sees frame packs. (glm-5.3-flash could take mp4 directly.)
+  orchestrator: deepseek-v4.1-flash
+  # Subagents: cheap, fast, accept images, support tool_choice "required".
+  research: deepseek-v4.1-flash
+  research_planner: glm-5.3-flash   # small fast step: decide what to read next
+  asset_builder: deepseek-v4.1-flash
+
+fal:
+  # Keyframes / stills (supports 9:16 and up to 14 reference images via `context`).
+  image: fal-ai/nano-banana-2
+  # Video: MiniMax H3 family on fal (there is no "H5" endpoint on fal).
+  video_i2v: minimax/h3-max/image-to-video      # canvas follows the input image
+  video_t2v: minimax/h3-max-turbo/text-to-video # has aspect_ratio incl. 9:16
+  video_ref: minimax/h3-max/reference-to-video        # main shot generator: cast/location/product refs
+  video_ref_fast: minimax/h3-max-turbo/reference-to-video  # fallback / faster
+  video_resolution: 480P                        # start at 480P (fast, cheap); 768P | 1080P later
+  # MiniMax rewrites prompts unless disabled; that rewrite adds camera moves (unwanted
+  # push-ins). fal's own examples all use "disabled". Our director writes the camera.
+  prompt_expansion: disabled
+  tts: fal-ai/minimax/speech-02-hd
+  music: fal-ai/stable-audio-3/small/music/text-to-audio
+  concurrency: 4
+
+browser:
+  max_pages: 3
+  timeout_s: 15
+  network_idle_s: 8
+
+peer:
+  max_questions: 8
+  max_findings: 15
+  answer_timeout_s: 45
+
+judge:
+  input: frames        # frames | video  (deepseek-v4.1-flash takes images, not video)
+  ship_threshold: 8.0
+  min_gain: 0.3
+  max_cuts: 3
+
+budgets:
+  run_s: 720           # 12 minutes target
+  hard_stop_s: 840     # ship best cut at 14 minutes no matter what
+  no_new_iteration_after_s: 660   # allow one revision when the first cut lands by 11 min
+
+output:
+  platforms: [tiktok, instagram_reels]
+  aspect: "9:16"          # always vertical, full screen
+  export_size: [1080, 1920]  # composer upscales 480P clips; text rendered at full res
+  min_duration_s: 15
+  target_duration_s: 18  # short-attention sweet spot (SPEC §7.5)
+  max_duration_s: 30
+
+people:
+  required: true
+  min_shot_ratio: 0.5     # people in at least half the shots, incl. hook or payoff
+  max_cast: 3             # fictional adults; one reference portrait each for consistency
